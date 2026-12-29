@@ -14,7 +14,7 @@ use orcargo::machine::{Machine, Output, RunError};
 
 const FOLDER: &str = "/srv/shop";
 const PROJECT: &str = r#"{"name":"secretname","services":{
-    "app":{"ports":[{"published":"18080"}],"environment":{"PASSWORD":"topsecret"}},
+    "app":{"ports":[{"published":"18080"}],"environment":{"PASSWORD":"topsecret"},"healthcheck":{"test":["CMD","healthcheck"]}},
     "db":{}}}"#;
 
 struct Folder {
@@ -172,6 +172,12 @@ fn writes_a_file_that_orcargo_accepts_and_copies_no_value() {
     assert!(environment.update.is_none() && environment.backup.is_none());
     assert!(text.contains("## Services: app, db"), "{text}");
     assert!(text.contains("## These open a port: app"), "{text}");
+    assert!(
+        text.contains(
+            "## These have no health check in the Compose file: db. A health check helps Orcargo tell when an update worked."
+        ),
+        "{text}"
+    );
     for secret in ["topsecret", "secretname", "18080"] {
         assert!(!text.contains(secret), "{text}");
         assert!(!written.text().contains(secret), "{}", written.text());

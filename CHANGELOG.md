@@ -5,6 +5,10 @@ break something, and says so here.
 
 ## Unreleased
 
+**New:**
+
+- `orcargo init` names services without a health check in the Compose file and explains why adding one helps.
+
 **Before you upgrade:**
 
 - **Breaking:** `orcargo deploy` and `orcargo tunnel` no longer connect to a server whose key SSH does not know, unless a person says yes in the

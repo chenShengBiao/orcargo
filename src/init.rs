@@ -77,6 +77,8 @@ pub struct Found {
     pub services: Vec<String>,
     /// Those that open a port of the machine.
     pub with_ports: Vec<String>,
+    /// Those without a health check declared in the Compose file.
+    pub without_healthcheck: Vec<String>,
 }
 
 /// What [`run`] did.
@@ -280,6 +282,12 @@ fn look(
             .filter(|(_, service)| !service.ports.is_empty())
             .map(|(name, _)| name.clone())
             .collect(),
+        without_healthcheck: project
+            .services
+            .iter()
+            .filter(|(_, service)| !service.has_healthcheck())
+            .map(|(name, _)| name.clone())
+            .collect(),
         services: project.services.into_keys().collect(),
     })
 }
@@ -337,6 +345,12 @@ fn environment_text(text: &mut String, found: &Found) {
     if !found.with_ports.is_empty() {
         let names = found.with_ports.join(", ");
         line(format!("    ## These open a port: {names}"));
+    }
+    if !found.without_healthcheck.is_empty() {
+        let names = found.without_healthcheck.join(", ");
+        line(format!(
+            "    ## These have no health check in the Compose file: {names}. A health check helps Orcargo tell when an update worked."
+        ));
     }
     line(format!("    compose_file: {}", scalar(&found.compose_file)));
     if let Some(env_file) = &found.env_file {
